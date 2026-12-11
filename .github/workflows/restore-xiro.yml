@@ -1,0 +1,22 @@
+name: Restore XIRO source
+on:
+  push:
+    paths:
+      - "xiro-source.zip"
+permissions:
+  contents: write
+jobs:
+  restore:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract project
+        run: |
+          unzip -q xiro-source.zip -d /tmp/xiro
+          cp -a /tmp/xiro/xiro-store/. .
+          rm -f xiro-source.zip .env.production
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Restore XIRO project source"
+          git push
