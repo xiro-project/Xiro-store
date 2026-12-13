@@ -1,4 +1,4 @@
-name: XIRO build check
+name: XIRO build and direct-upload package
 on:
   push:
     branches: [main]
@@ -20,3 +20,15 @@ jobs:
         run: npm install --no-audit --no-fund
       - name: Build production site
         run: npm run build
+      - name: Package direct upload
+        run: |
+          test -f dist/index.html
+          cd dist
+          zip -qr ../xiro-dist.zip .
+      - name: Upload direct-upload package
+        uses: actions/upload-artifact@v4
+        with:
+          name: xiro-direct-upload
+          path: xiro-dist.zip
+          if-no-files-found: error
+          retention-days: 7
