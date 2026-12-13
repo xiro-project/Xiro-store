@@ -78,6 +78,7 @@ export default function App() {
   const [variantsLoading, setVariantsLoading] = useState(false);
   const [selectedVariant, setSelectedVariant] = useState(null);
   const [bagOpen, setBagOpen] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
   const [bag, setBag] = useState([]);
   const [notice, setNotice] = useState('');
   const [session, setSession] = useState(null);
@@ -202,10 +203,10 @@ export default function App() {
         <a href="#about" onClick={() => setMenuOpen(false)}>{isArabic ? 'عن XIRO' : 'About'}</a>
       </nav>
       <div className="nav-actions">
-        <button className="language" onClick={() => setLang(isArabic ? 'en' : 'ar')}><Globe2 size={15}/>{isArabic ? 'EN' : 'EN'}<ChevronDown size={13}/></button>
+        <button className="language" onClick={() => setLang(isArabic ? 'en' : 'ar')}><Globe2 size={15}/>{isArabic ? 'EN' : 'AR'}<ChevronDown size={13}/></button>
         <button className="icon-button" aria-label={t.search} onClick={() => { setSearchOpen(v => !v); document.getElementById('collection')?.scrollIntoView({ behavior: 'smooth' }); }}><Search size={20}/></button>
         <button className="icon-button bag" aria-label={t.bag} onClick={() => setBagOpen(true)}><ShoppingBag size={20}/><i>{bagCount}</i></button>
-        <button className="icon-button account-button" aria-label="Account" onClick={() => setBagOpen(true)}><UserRound size={19}/></button>
+        <button className="icon-button account-button" aria-label="Account" onClick={() => setAccountOpen(true)}><UserRound size={19}/></button>
       </div>
     </header>
 
@@ -284,6 +285,28 @@ export default function App() {
           {variantsLoading ? <p className="variant-hint">{isArabic ? 'بنحمّل المقاسات...' : 'Loading available sizes...'}</p> : !variants.length ? <p className="variant-hint">{isArabic ? 'لا توجد مقاسات متاحة حاليًا.' : 'No variants available yet.'}</p> : null}
           <button className="add-button" disabled={!selectedVariant || Number(selectedVariant.stock) < 1} onClick={addToBag}>{t.add}<ArrowUpRight size={17}/></button>
         </div>
+      </section>
+    </div>}
+
+    {accountOpen && <div className="overlay" onMouseDown={e => { if (e.target === e.currentTarget) setAccountOpen(false); }}>
+      <section className="account-modal" role="dialog" aria-modal="true" aria-label={isArabic ? 'الحساب' : 'Account'}>
+        <button className="modal-close" onClick={() => setAccountOpen(false)} aria-label="Close"><X/></button>
+        <p className="eyebrow">XIRO / ACCOUNT</p>
+        {session?.user ? <>
+          <h2>{isArabic ? 'أهلاً بعودتك' : 'Welcome back'}</h2>
+          <p className="account-email">{session.user.email}</p>
+          <button className="add-button" onClick={async () => { await supabase.auth.signOut(); setAccountOpen(false); }}>{isArabic ? 'تسجيل الخروج' : 'Sign out'}</button>
+        </> : <>
+          <h2>{authMode === 'signup' ? t.signUp : t.signIn}</h2>
+          <form className="xiro-action-form" onSubmit={submitAuth}>
+            {authMode === 'signup' && <input required minLength="2" placeholder={t.fullName} value={form.fullName} onChange={e => setForm({...form,fullName:e.target.value})}/>}
+            <input required type="email" placeholder={t.email} value={form.email} onChange={e => setForm({...form,email:e.target.value})}/>
+            <input required type="password" minLength="6" placeholder={t.password} value={form.password} onChange={e => setForm({...form,password:e.target.value})}/>
+            <button className="add-button" disabled={authBusy}>{authBusy ? t.loadingAction : authMode === 'signup' ? t.signUp : t.signIn}</button>
+            <button type="button" className="text-link" onClick={() => {setAuthMode(authMode === 'signup' ? 'signin' : 'signup');setActionError('');}}>{authMode === 'signup' ? t.signIn : t.signUp}</button>
+          </form>
+          {actionError && <p className="xiro-form-error" role="alert">{actionError}</p>}
+        </>}
       </section>
     </div>}
 
