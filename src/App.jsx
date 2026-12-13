@@ -1,14 +1,15 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
-  ArrowDown, ArrowLeft, ArrowUpRight, Check,
-  Globe2, Menu, Minus, Plus, Search, ShoppingBag, SlidersHorizontal, X
+  ArrowDown, ArrowLeft, ArrowUpRight, Check, ChevronDown,
+  Globe2, Menu, Minus, Plus, Search, ShoppingBag, SlidersHorizontal, X,
+  Truck, ShieldCheck, RotateCcw, Headset, UserRound
 } from 'lucide-react';
 import { supabase } from './supabase';
 
 const copy = {
   en: {
-    drop: 'THE NEW COLLECTION · 2026', headline: 'Wear the\nuncommon.',
-    intro: 'A sharper point of view. Thoughtful silhouettes, considered details, made to move with you.',
+    drop: 'WEAR THE VISION', headline: 'MORE THAN CLOTHES.\nIT’S A LIFESTYLE.',
+    intro: 'Premium streetwear designed for those who go beyond limits.',
     explore: 'Explore collection', featured: 'Selected pieces', view: 'View all pieces',
     note: 'Designed to be noticed. Made to be worn.', status: 'NEW SEASON / 001',
     empty: 'Your next favourite piece belongs here.', footer: 'Independent style. Distinct point of view.',
@@ -21,8 +22,8 @@ const copy = {
     details: 'Product details', category: 'Category', quantity: 'Quantity'
   },
   ar: {
-    drop: 'المجموعة الجديدة · 2026', headline: 'خليك\nمختلف.',
-    intro: 'رؤية أكثر تميزًا. قصّات مدروسة وتفاصيل متقنة، بتصميم يتحرك معاك.',
+    drop: 'ارتدِ رؤيتك', headline: 'أكثر من مجرد ملابس.\nإنها أسلوب حياة.',
+    intro: 'ملابس ستريت وير مميزة، مصممة للي دايمًا بيتخطوا حدودهم.',
     explore: 'اكتشف المجموعة', featured: 'اختيارات XIRO', view: 'عرض كل القطع',
     note: 'تصميم يلفت النظر. وراحة تناسب يومك.', status: 'الموسم الجديد / 001',
     empty: 'هنا هتلاقي قطعتك المفضلة الجاية.', footer: 'أسلوب مستقل. وهوية مختلفة.',
@@ -194,14 +195,17 @@ export default function App() {
       <button className="icon-button mobile-menu" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle menu">{menuOpen ? <X/> : <Menu/>}</button>
       <a className="wordmark" href="#top">XI<span>R</span>O<span className="dot">.</span></a>
       <nav className={menuOpen ? 'nav-links open' : 'nav-links'}>
-        <a href="#collection" onClick={() => setMenuOpen(false)}>{isArabic ? 'المجموعة' : 'Collection'}</a>
-        <a href="#about" onClick={() => setMenuOpen(false)}>{isArabic ? 'عن XIRO' : 'Our approach'}</a>
+        <a className="active" href="#top" onClick={() => setMenuOpen(false)}>{isArabic ? 'الرئيسية' : 'Home'}</a>
+        <a href="#collection" onClick={() => setMenuOpen(false)}>{isArabic ? 'تسوق' : 'Shop'} <ChevronDown size={13}/></a>
         <a href="#footer" onClick={() => setMenuOpen(false)}>{isArabic ? 'الدعم' : 'Support'}</a>
+        <a href="#returns" onClick={() => setMenuOpen(false)}>{isArabic ? 'سياسة الاسترجاع' : 'Refund Policy'}</a>
+        <a href="#about" onClick={() => setMenuOpen(false)}>{isArabic ? 'عن XIRO' : 'About'}</a>
       </nav>
       <div className="nav-actions">
-        <button className="language" onClick={() => setLang(isArabic ? 'en' : 'ar')}><Globe2 size={15}/>{isArabic ? 'EN' : 'عربي'}</button>
-        <button className="icon-button" aria-label={t.search} onClick={() => { setSearchOpen(v => !v); document.getElementById('collection')?.scrollIntoView({ behavior: 'smooth' }); }}><Search size={19}/></button>
-        <button className="icon-button bag" aria-label={t.bag} onClick={() => setBagOpen(true)}><ShoppingBag size={19}/><i>{bagCount}</i></button>
+        <button className="language" onClick={() => setLang(isArabic ? 'en' : 'ar')}><Globe2 size={15}/>{isArabic ? 'EN' : 'EN'}<ChevronDown size={13}/></button>
+        <button className="icon-button" aria-label={t.search} onClick={() => { setSearchOpen(v => !v); document.getElementById('collection')?.scrollIntoView({ behavior: 'smooth' }); }}><Search size={20}/></button>
+        <button className="icon-button bag" aria-label={t.bag} onClick={() => setBagOpen(true)}><ShoppingBag size={20}/><i>{bagCount}</i></button>
+        <button className="icon-button account-button" aria-label="Account" onClick={() => setBagOpen(true)}><UserRound size={19}/></button>
       </div>
     </header>
 
@@ -209,19 +213,35 @@ export default function App() {
       <div className="hero-grid"></div>
       <div className="hero-copy">
         <p className="eyebrow"><span className="eyebrow-line"></span>{t.drop}</p>
-        <h1>{heroTitle.map((line, i) => <span key={i}>{line}</span>)}</h1>
+        <h1 className="hero-wordmark">XIRO</h1>
+        <p className="hero-tagline">{isArabic ? <>أكثر من ملابس.<br/>إنها <em>أسلوب حياة.</em></> : <>MORE THAN CLOTHES.<br/>IT’S A <em>LIFESTYLE.</em></>}</p>
         <p className="hero-intro">{t.intro}</p>
-        <a className="primary-link" href="#collection">{t.explore}<ArrowUpRight size={17}/></a>
+        <div className="hero-actions">
+          <a className="primary-link" href="#collection">{isArabic ? 'تسوق الآن' : 'Shop Now'}<ArrowUpRight size={18}/></a>
+          <a className="secondary-link" href="#about">{isArabic ? 'اعرف المزيد' : 'Learn More'}<ArrowUpRight size={16}/></a>
+        </div>
+        <div className="hero-arrows"><span>←</span><span>→</span></div>
       </div>
-      <div className="hero-art" aria-label="Abstract metallic fashion composition">
-        <div className="orbit orbit-one"></div><div className="orbit orbit-two"></div>
-        <div className="fabric fabric-back"></div><div className="fabric fabric-front"></div>
-        <div className="fabric-label">FORM / 001</div><div className="hero-side-note">A NEW FORM OF EVERYDAY</div>
-        <div className="hero-count"><b>01</b><span>—</span><small>03</small></div>
+      <div className="hero-art" aria-label="XIRO premium streetwear collection">
+        <div className="hero-architecture"></div><div className="hero-light-beam"></div><div className="hero-rail"></div>
+        {[0,1,2].map(index => {
+          const product = products[index];
+          const image = product ? getImage(product) : '';
+          return <div className={"hero-hanger hero-hanger-" + (index + 1)} key={product ? product.id : index}>
+            {image ? <img src={image} alt={product.name || 'XIRO shirt'} /> : <svg viewBox="0 0 300 360" aria-hidden="true"><defs><linearGradient id={"tee-gradient-" + index} x1="0" x2="1" y1="0" y2="1"><stop stopColor={index===1?'#e4e7eb':index===2?'#6e747b':'#343b44'}/><stop offset="1" stopColor={index===1?'#929ba7':index===2?'#20252c':'#080b10'}/></linearGradient></defs><path d="M91 35 119 20 181 20 209 35 280 80 246 151 218 135 222 340 78 340 82 135 54 151 20 80Z" fill={"url(#tee-gradient-" + index + ")"} stroke="#d7e5f5" strokeOpacity=".3"/><path d="M119 20Q150 59 181 20" fill="none" stroke="#bfcbd8" strokeWidth="6" opacity=".55"/><text x="150" y="180" textAnchor="middle" fill={index===1?'#202832':'#d9e5f2'} fontSize="18" fontWeight="700" fontStyle="italic">XIRO</text></svg>}
+            <div className="hanger-hook"></div>
+          </div>;
+        })}
+        <div className="hero-brand-mark">X</div>
+        <div className="hero-count"><b>01</b><span></span><small>02<br/>03</small></div>
       </div>
-      <div className="hero-bottom"><span>SCROLL TO DISCOVER</span><ArrowDown size={15}/><span>EST. MMXXVI</span></div>
     </section>
-
+    <section className="service-strip" id="returns">
+      <div className="service-item"><Truck/><span><strong>{isArabic?'شحن سريع':'Fast Shipping'}</strong><small>{isArabic?'في جميع أنحاء مصر':'Across Egypt'}</small></span></div>
+      <div className="service-item"><ShieldCheck/><span><strong>{isArabic?'مدفوعات آمنة':'Secure Payments'}</strong><small>{isArabic?'بياناتك بأمان':'Your data is safe'}</small></span></div>
+      <div className="service-item"><RotateCcw/><span><strong>{isArabic?'استرجاع سهل':'Easy Returns'}</strong><small>{isArabic?'خلال 14 يوم':'Within 14 days'}</small></span></div>
+      <div className="service-item"><Headset/><span><strong>{isArabic?'دعم متواصل':'24/7 Support'}</strong><small>{isArabic?'دائمًا هنا للمساعدة':'Always here to help'}</small></span></div>
+    </section>
     <section className="manifesto" id="about">
       <p className="eyebrow">01 / {isArabic ? 'الفكرة' : 'THE APPROACH'}</p>
       <p>{isArabic ? 'مش مجرد ملابس. دي طريقة مختلفة للتعبير عن نفسك.' : <>Not just what you wear.<br/><em>A different way to show up.</em></>}</p>
@@ -230,7 +250,7 @@ export default function App() {
 
     <section className="collection" id="collection">
       <div className="section-heading">
-        <div><p className="eyebrow">02 / {isArabic ? 'اكتشف' : 'DISCOVER'}</p><h2>{t.featured}</h2></div>
+        <div><p className="eyebrow">OUR LATEST COLLECTION</p><h2>{isArabic ? 'اكتشف الجديد' : <>DISCOVER THE <em>NEW</em></>}</h2></div>
         <button className="text-link view-all" onClick={() => { setCategory('all'); setSearch(''); setSearchOpen(false); }}>{t.view}<ArrowUpRight size={16}/></button>
       </div>
       <div className="collection-tools">
