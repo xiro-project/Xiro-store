@@ -1,34 +1,45 @@
-name: XIRO build and direct-upload package
+name: XIRO build and Worker package
 on:
   push:
     branches: [main]
   pull_request:
     branches: [main]
   workflow_dispatch:
+
 permissions:
   contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 20
+
       - name: Install dependencies
         run: npm install --no-audit --no-fund
+
       - name: Build production site
         run: npm run build
-      - name: Package direct upload
+
+      - name: Verify Worker deployment files
         run: |
           test -f dist/index.html
-          cd dist
-          zip -qr ../xiro-dist.zip .
-      - name: Upload direct-upload package
+          test -f worker.js
+          test -f wrangler.jsonc
+          echo "Worker entry, Wrangler config, and built assets are present."
+
+      - name: Upload complete Worker project
         uses: actions/upload-artifact@v4
         with:
-          name: xiro-direct-upload
-          path: xiro-dist.zip
+          name: xiro-worker-project
+          path: |
+            worker.js
+            wrangler.jsonc
+            dist/
           if-no-files-found: error
           retention-days: 7
