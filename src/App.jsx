@@ -106,7 +106,7 @@ export default function App() {
     async function loadStore() {
       if (!supabase) { setLoading(false); setLoadError(true); return; }
       const [productResult, categoryResult, imageResult] = await Promise.all([
-        supabase.from('products').select('id,category_id,name,name_ar,description,description_ar,slug,price,compare_at_price,cover_image,images,is_featured').eq('is_active', true).order('created_at', { ascending: false }),
+        supabase.from('products').select('id,category_id,name,name_ar,description,description_ar,slug,price,compare_at_price,cover_image,images,is_featured').eq('is_active', true).eq('is_demo', false).order('created_at', { ascending: false }),
         supabase.from('categories').select('id,name,name_ar,slug').eq('is_active', true).order('sort_order', { ascending: true }),
         supabase.from('product_images').select('id,product_id,color_name,image_url,alt_text,sort_order').order('sort_order')
       ]);
