@@ -201,6 +201,7 @@ export default function App() {
     <header className="nav">
       <button className="icon-button mobile-menu" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle menu">{menuOpen ? <X/> : <Menu/>}</button>
       <a className="wordmark" href="#top">XI<span>R</span>O<span className="dot">.</span></a>
+      <span className="nav-divider" aria-hidden="true"></span>
       <nav className={menuOpen ? 'nav-links open' : 'nav-links'}>
         <a className="active" href="#top" onClick={() => setMenuOpen(false)}>{isArabic ? 'الرئيسية' : 'Home'}</a>
         <a href="#collection" onClick={() => setMenuOpen(false)}>{isArabic ? 'تسوق' : 'Shop'} <ChevronDown size={13}/></a>
@@ -249,12 +250,6 @@ export default function App() {
       <div className="service-item"><RotateCcw/><span><strong>{isArabic?'استرجاع سهل':'Easy Returns'}</strong><small>{isArabic?'خلال 14 يوم':'Within 14 days'}</small></span></div>
       <div className="service-item"><Headset/><span><strong>{isArabic?'دعم متواصل':'24/7 Support'}</strong><small>{isArabic?'دائمًا هنا للمساعدة':'Always here to help'}</small></span></div>
     </section>
-    <section className="manifesto" id="about">
-      <p className="eyebrow">01 / {isArabic ? 'الفكرة' : 'THE APPROACH'}</p>
-      <p>{isArabic ? 'مش مجرد ملابس. دي طريقة مختلفة للتعبير عن نفسك.' : <>Not just what you wear.<br/><em>A different way to show up.</em></>}</p>
-      <span className="manifesto-mark">X—R</span>
-    </section>
-
     <section className="collection" id="collection">
       <div className="section-heading">
         <div><p className="eyebrow">OUR LATEST COLLECTION</p><h2>{isArabic ? 'اكتشف الجديد' : <>DISCOVER THE <em>NEW</em></>}</h2></div>
@@ -272,8 +267,8 @@ export default function App() {
         <div className="empty-state"><div className="empty-symbol">X.</div><p>{products.length ? t.noResults : t.empty}</p><small>{isArabic ? 'ستظهر المنتجات هنا بعد إضافتها من لوحة الإدارة.' : 'Products will appear here once added in the admin dashboard.'}</small></div>}
     </section>
 
-    <section className="closing" id="footer"><div className="closing-glow"></div><p className="eyebrow">XI<span className="metal">R</span>O / STUDIO</p><h2>{isArabic ? 'التفاصيل تصنع الفرق.' : 'Details make\nthe difference.'}</h2><p>{t.note}</p><a href="mailto:support@xiro.example" className="text-link">{isArabic ? 'تواصل معانا' : 'Get in touch'}<ArrowUpRight size={16}/></a></section>
-    <footer><a className="wordmark" href="#top">XI<span>R</span>O<span className="dot">.</span></a><span>{t.footer}</span><span>© XIRO 2026</span></footer>
+    <section className="closing" id="about"><div className="closing-glow"></div><p className="eyebrow">XI<span className="metal">R</span>O / STUDIO</p><h2>{isArabic ? 'التفاصيل تصنع الفرق.' : 'Details make\nthe difference.'}</h2><p>{t.note}</p><a href="mailto:support@xiro.example" className="text-link">{isArabic ? 'تواصل معانا' : 'Get in touch'}<ArrowUpRight size={16}/></a></section>
+    <footer id="footer"><a className="wordmark" href="#top">XI<span>R</span>O<span className="dot">.</span></a><span>{t.footer}</span><span>© XIRO 2026</span></footer>
 
     {selectedProduct && <div className="overlay" onMouseDown={e => { if (e.target === e.currentTarget) setSelectedProduct(null); }}>
       <section className="product-modal" role="dialog" aria-modal="true" aria-label={t.details}>
