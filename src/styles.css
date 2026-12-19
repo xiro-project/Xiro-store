@@ -82,3 +82,67 @@ body{background:#070a0f;color:#edf5ff}
 .xiro-gallery{width:100%;height:100%;display:flex;flex-direction:column;gap:10px}.xiro-gallery>img{width:100%;height:100%;min-height:280px;max-height:560px;object-fit:cover}.xiro-gallery-controls{display:flex;align-items:center;justify-content:center;gap:18px}.xiro-gallery-controls button,.xiro-gallery-thumbs button{border:1px solid var(--line,#777);background:transparent;color:inherit;cursor:pointer;padding:7px 12px}.xiro-gallery-thumbs{display:flex;gap:8px;overflow-x:auto}.xiro-gallery-thumbs button{padding:2px;opacity:.55;flex:0 0 58px}.xiro-gallery-thumbs button.active{opacity:1;border-color:currentColor}.xiro-gallery-thumbs img{width:54px;height:64px;object-fit:cover;display:block}
 
 .product-color-previews{display:flex;gap:7px;overflow-x:auto;padding:8px 0 2px}.product-color-previews img{width:42px;height:48px;object-fit:cover;border:1px solid var(--line,#777);border-radius:3px;flex:0 0 42px}
+
+
+/* XIRO reference redesign — cinematic storefront */
+.nav{display:flex;align-items:center;gap:0;position:relative;z-index:20}
+.nav-divider{display:block;width:1px;height:34px;margin:0 clamp(22px,3.3vw,52px);background:rgba(220,236,252,.35);flex:none}
+.nav-links{flex:1;justify-content:flex-start}
+.nav-actions{flex:none}
+.hero{position:relative;grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr);height:590px;min-height:590px;padding:0 6.2%;overflow:hidden}
+.hero-copy{position:relative;z-index:5;align-self:center;padding-top:0}
+.hero-art{position:relative;min-width:0;height:100%;min-height:590px;margin-right:-5.5%;overflow:hidden}
+.hero-architecture{inset:0 -5% 0 -2%;opacity:.94;background:linear-gradient(90deg,#0a1018 0%,#34404d 24%,#151e29 25%,#263342 59%,#090e16 100%)}
+.hero-architecture:after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 0 40%,rgba(220,239,255,.16) 40.2%,transparent 41%),linear-gradient(165deg,transparent 0 76%,rgba(210,232,255,.22) 76.2%,transparent 76.8%)}
+.hero-hanger{top:23%;height:76%;width:34%}
+.hero-hanger-1{left:5%;z-index:1;transform:rotate(-7deg) scale(.92)}
+.hero-hanger-2{left:29%;z-index:3;transform:rotate(1deg) scale(1.08)}
+.hero-hanger-3{left:54%;z-index:2;transform:rotate(7deg) scale(.94)}
+.hero-hanger img{object-fit:contain;mix-blend-mode:normal}
+.hero-light-beam{left:-8%;top:64%;width:110%;height:2px;transform:rotate(-48deg);opacity:.9}
+.hero-brand-mark{right:1%;top:25%;font-size:clamp(70px,9vw,125px)}
+.hero-count{right:1%;bottom:7%;z-index:5}
+.hero-arrows{display:none}
+.service-strip{margin:-38px 4.2% 56px;position:relative;z-index:8;min-height:84px;padding:16px 14px;border-radius:24px}
+.collection{padding:0 3.5% 100px}
+.section-heading{display:flex;align-items:center;justify-content:center;text-align:center;position:relative;margin:0 auto 32px;max-width:760px}
+.section-heading>div{width:100%}
+.section-heading .eyebrow{display:flex;align-items:center;justify-content:center;gap:20px}
+.section-heading .eyebrow:before,.section-heading .eyebrow:after{content:"";display:block;width:clamp(38px,8vw,115px);height:1px;background:linear-gradient(90deg,transparent,#a9c9e5)}
+.section-heading .eyebrow:after{transform:scaleX(-1)}
+.section-heading .view-all{position:absolute;right:-24%;margin:0}
+.product-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.product-image{height:clamp(240px,29vw,390px);border-radius:16px;overflow:hidden}
+.product-card{min-width:0}
+.product-image img{transition:transform .8s cubic-bezier(.2,.7,.2,1)}
+.product-card:hover .product-image img{transform:scale(1.045)}
+.product-meta{padding-top:13px}
+.closing{scroll-margin-top:90px}
+@media(max-width:1050px){
+  .nav-divider{margin:0 22px}
+  .nav-links{gap:20px}
+  .nav-actions{gap:14px}
+  .section-heading .view-all{right:-15%}
+  .product-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:700px){
+  .nav{gap:0}
+  .nav-divider{display:none}
+  .nav-links{flex:initial}
+  .hero{height:auto;min-height:0;grid-template-columns:1fr;padding:42px 20px 0}
+  .hero-copy{grid-row:1;align-self:auto}
+  .hero-art{grid-row:2;height:350px;min-height:350px;margin:0 -20px;overflow:hidden}
+  .hero-hanger{top:19%;height:76%;width:34%}
+  .hero-hanger-1{left:2%;transform:rotate(-7deg) scale(.86)}
+  .hero-hanger-2{left:27%;transform:rotate(1deg) scale(1)}
+  .hero-hanger-3{left:52%;transform:rotate(7deg) scale(.86)}
+  .hero-count{right:8px;bottom:5%}
+  .service-strip{margin:0 12px 52px;min-height:0;padding:13px 7px;border-radius:18px}
+  .collection{padding:0 18px 75px}
+  .section-heading{margin-bottom:27px}
+  .section-heading .eyebrow{gap:10px}
+  .section-heading .eyebrow:before,.section-heading .eyebrow:after{width:28px}
+  .section-heading .view-all{display:none}
+  .product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 10px}
+  .product-image{height:clamp(195px,58vw,300px);border-radius:12px}
+}
