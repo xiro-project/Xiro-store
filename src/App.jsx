@@ -58,6 +58,9 @@ function ProductCard({ product, lang, onOpen }) {
       <span className="product-index">XIRO / {String(product.id).slice(0, 4).toUpperCase()}</span>
       <span className="quick-add"><ArrowUpRight size={18}/></span>
     </button>
+    {(product.galleryImages || []).filter(img => img.color_name).filter((img,index,all)=>all.findIndex(x=>(x.color_name||'').toLowerCase()===(img.color_name||'').toLowerCase())===index).length > 0 && <div className="product-color-previews">
+      {(product.galleryImages || []).filter(img => img.color_name).filter((img,index,all)=>all.findIndex(x=>(x.color_name||'').toLowerCase()===(img.color_name||'').toLowerCase())===index).slice(0,5).map(img=><img key={img.id} src={img.image_url} alt={img.color_name} loading="lazy" title={img.color_name}/>)}
+    </div>}
     <div className="product-meta"><h3>{title}</h3><span>{money(product.price, lang)}</span></div>
     <p className="product-sub">{lang === 'ar' ? 'تصميم XIRO' : 'XIRO essential'}</p>
   </article>;
