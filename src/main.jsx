@@ -1,3 +1,4 @@
+// XIRO storefront entry: render the live Supabase-powered store, not the visual preview.
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App.jsx';
