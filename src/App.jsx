@@ -75,6 +75,7 @@ export default function App() {
   const [category, setCategory] = useState('all');
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [variants, setVariants] = useState([]);
+  const [galleryIndex, setGalleryIndex] = useState(0);
   const [variantsLoading, setVariantsLoading] = useState(false);
   const [selectedVariant, setSelectedVariant] = useState(null);
   const [bagOpen, setBagOpen] = useState(false);
@@ -101,13 +102,14 @@ export default function App() {
     let active = true;
     async function loadStore() {
       if (!supabase) { setLoading(false); setLoadError(true); return; }
-      const [productResult, categoryResult] = await Promise.all([
+      const [productResult, categoryResult, imageResult] = await Promise.all([
         supabase.from('products').select('id,category_id,name,name_ar,description,description_ar,slug,price,compare_at_price,cover_image,images,is_featured').eq('is_active', true).order('created_at', { ascending: false }),
-        supabase.from('categories').select('id,name,name_ar,slug').eq('is_active', true).order('sort_order', { ascending: true })
+        supabase.from('categories').select('id,name,name_ar,slug').eq('is_active', true).order('sort_order', { ascending: true }),
+        supabase.from('product_images').select('id,product_id,color_name,image_url,alt_text,sort_order').order('sort_order')
       ]);
       if (!active) return;
       if (productResult.error) setLoadError(true);
-      else setProducts(productResult.data || []);
+      else setProducts((productResult.data || []).map(product => ({...product, galleryImages: (imageResult.data || []).filter(image => image.product_id === product.id)})));
       if (!categoryResult.error) setCategories(categoryResult.data || []);
       setLoading(false);
     }
@@ -128,6 +130,7 @@ export default function App() {
   async function openProduct(product) {
     setSelectedProduct(product);
     setSelectedVariant(null);
+    setGalleryIndex(0);
     setVariants([]);
     setVariantsLoading(true);
     if (!supabase) { setVariantsLoading(false); return; }
@@ -272,14 +275,33 @@ export default function App() {
     {selectedProduct && <div className="overlay" onMouseDown={e => { if (e.target === e.currentTarget) setSelectedProduct(null); }}>
       <section className="product-modal" role="dialog" aria-modal="true" aria-label={t.details}>
         <button className="modal-close" onClick={() => setSelectedProduct(null)} aria-label="Close"><X/></button>
-        <div className="modal-image">{getImage(selectedProduct) ? <img src={getImage(selectedProduct)} alt={isArabic ? selectedProduct.name_ar || selectedProduct.name : selectedProduct.name}/> : <div className="image-placeholder"><span>XI<span>R</span>O</span></div>}</div>
+        <div className="modal-image">
+          {(() => {
+            const color = selectedVariant?.color_name;
+            const all = selectedProduct.galleryImages || [];
+            const colorImages = color ? all.filter(img => (img.color_name || '').toLowerCase() === color.toLowerCase()) : [];
+            const general = all.filter(img => !img.color_name);
+            const visible = colorImages.length ? colorImages : [...general, ...all.filter(img => img.color_name)];
+            const fallback = getImage(selectedProduct);
+            const current = visible[galleryIndex]?.image_url || fallback;
+            return <div className="xiro-gallery">
+              {current ? <img src={current} alt={visible[galleryIndex]?.alt_text || selectedProduct.name}/> : <div className="image-placeholder"><span>XI<span>R</span>O</span></div>}
+              {visible.length > 1 && <div className="xiro-gallery-controls">
+                <button type="button" onClick={() => setGalleryIndex(i => (i - 1 + visible.length) % visible.length)}>←</button>
+                <span>{galleryIndex + 1} / {visible.length}</span>
+                <button type="button" onClick={() => setGalleryIndex(i => (i + 1) % visible.length)}>→</button>
+              </div>}
+              {visible.length > 1 && <div className="xiro-gallery-thumbs">{visible.map((img,i)=><button type="button" className={i===galleryIndex?'active':''} key={img.id} onClick={()=>setGalleryIndex(i)}><img src={img.image_url} alt={img.alt_text||''}/></button>)}</div>}
+            </div>;
+          })()}
+        </div>
         <div className="modal-info">
           <p className="eyebrow">XIRO / PRODUCT</p>
           <h2>{isArabic ? selectedProduct.name_ar || selectedProduct.name : selectedProduct.name}</h2>
           <strong className="modal-price">{money(selectedProduct.price, lang)}</strong>
           <p className="modal-description">{isArabic ? selectedProduct.description_ar || selectedProduct.description : selectedProduct.description}</p>
           <div className="option-heading"><span>{t.color}</span>{selectedVariant && <small>{isArabic ? selectedVariant.color_name_ar || selectedVariant.color_name : selectedVariant.color_name}</small>}</div>
-          <div className="variant-colors">{[...new Map(variants.map(v => [v.color_name, v])).values()].map(v => <button key={v.color_name} className={selectedVariant?.color_name === v.color_name ? 'color-option selected' : 'color-option'} style={{ '--swatch': v.color_hex || '#777' }} onClick={() => setSelectedVariant(variants.find(x => x.color_name === v.color_name) || null)} aria-label={v.color_name}><span/></button>)}</div>
+          <div className="variant-colors">{[...new Map(variants.map(v => [v.color_name, v])).values()].map(v => <button key={v.color_name} className={selectedVariant?.color_name === v.color_name ? 'color-option selected' : 'color-option'} style={{ '--swatch': v.color_hex || '#777' }} onClick={() => { setSelectedVariant(variants.find(x => x.color_name === v.color_name) || null); setGalleryIndex(0); }} aria-label={v.color_name}><span/></button>)}</div>
           <div className="option-heading"><span>{t.size}</span><small>{selectedVariant ? (Number(selectedVariant.stock) > 0 ? t.stock : t.unavailable) : t.choose}</small></div>
           <div className="size-options">{[...new Set(variants.filter(v => !selectedVariant || v.color_name === selectedVariant.color_name).map(v => v.size))].map(size => { const v = variants.find(x => x.size === size && (!selectedVariant || x.color_name === selectedVariant.color_name)); return <button key={size} disabled={!v || Number(v.stock) < 1} className={selectedVariant?.id === v?.id ? 'size-option selected' : 'size-option'} onClick={() => setSelectedVariant(v)}>{size}</button>; })}</div>
           {variantsLoading ? <p className="variant-hint">{isArabic ? 'بنحمّل المقاسات...' : 'Loading available sizes...'}</p> : !variants.length ? <p className="variant-hint">{isArabic ? 'لا توجد مقاسات متاحة حاليًا.' : 'No variants available yet.'}</p> : null}
